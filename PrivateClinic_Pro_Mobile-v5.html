@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f766e">
+<title>Private Clinic Pro</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #0d5e58;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --ok: #15803d;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  header {
+    background: var(--primary); color: #fff; padding: 14px 16px;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .badge { background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+  .container { padding: 14px; max-width: 640px; margin: 0 auto; }
+  .card {
+    background: var(--card); border-radius: 12px; padding: 14px;
+    margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--card); padding: 14px; border-radius: 12px; border: 1px solid var(--border); text-align: center; }
+  .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 15px; margin-bottom: 12px; background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+  button {
+    width: 100%; padding: 13px; border: none; border-radius: 8px;
+    background: var(--primary); color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer; touch-action: manipulation;
+  }
+  button:active { background: var(--primary-dark); }
+  button.secondary { background: #e2e8f0; color: var(--text); margin-top: 6px; }
+  button.danger { background: var(--danger); color: #fff; }
+  button.small { padding: 6px 10px; font-size: 12px; width: auto; }
+  .list-item {
+    border-bottom: 1px solid var(--border); padding: 10px 0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .item-title { font-weight: 600; font-size: 15px; }
+  .item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .status-pill {
+    padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    background: #ccfbf1; color: var(--primary-dark); white-space: nowrap;
+  }
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 8px 0; z-index: 100;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; padding: 4px; width: auto;
+  }
+  .nav-btn.active { color: var(--primary); font-weight: 700; }
+  .nav-icon { font-size: 18px; margin-bottom: 2px; }
+  .hidden { display: none !important; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .menu-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; text-align: center; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .menu-card span { display: block; font-size: 24px; margin-bottom: 6px; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: flex; align-items: flex-end; z-index: 200;
+  }
+  .modal-content {
+    background: #fff; width: 100%; max-height: 88vh; overflow-y: auto;
+    border-radius: 16px 16px 0 0; padding: 18px;
+  }
+  #errBox {
+    background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+    padding: 10px; border-radius: 8px; font-size: 12px; margin-top: 10px; display: none;
+  }
+  .sync-bar {
+    font-size: 11px; color: var(--muted); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .hint-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; font-size: 12px; color: var(--muted); margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="container" style="padding-top: 40px;">
+  <div class="card" style="padding: 24px;">
+    <h2 style="text-align:center; color:var(--primary); margin-top:0;">PRIVATE CLINIC PRO</h2>
+    <p style="text-align:center; color:var(--muted); font-size:13px; margin-bottom:16px;">Faqat klinika xodimlari uchun tizim</p>
+    <div id="cloudInitStatus" class="hint-box">Xodimlar bazasi yuklanmoqda...</div>
+    <label>Login</label>
+    <input type="text" id="loginUser" placeholder="Xodim logini" autocomplete="username">
+    <label>Parol</label>
+    <input type="password" id="loginPass" placeholder="Xodim paroli" autocomplete="current-password">
+    <button id="loginBtn" type="button">KIRISH</button>
+    <div id="errBox"></div>
+    <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:14px;">Kirish faqat admin qoshgan xodim akkauntlari orqali amalga oshadi.</p>
+  </div>
+</div>
+
+<div id="appShell" class="hidden">
+  <header>
+    <h1 id="pageTitle">Bosh sahifa</h1>
+    <span class="badge" id="userBadge">Xodim</span>
+  </header>
+
+  <div class="container" id="mainContent"></div>
+
+  <nav class="nav-bar">
+    <button type="button" class="nav-btn active" data-page="dashboard"><span class="nav-icon">🏠</span>Asosiy</button>
+    <button type="button" class="nav-btn" data-page="patients"><span class="nav-icon">👤</span>Bemorlar</button>
+    <button type="button" class="nav-btn" data-page="appointments"><span class="nav-icon">📅</span>Navbat</button>
+    <button type="button" class="nav-btn" data-page="visits"><span class="nav-icon">🩺</span>Karta</button>
+    <button type="button" class="nav-btn" data-page="more"><span class="nav-icon">☰</span>Bo&#39;limlar</button>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-content" id="modalBody"></div>
+</div>
+
+<script>
+const CLOUD_DB_URL = "https://private-clinic-pro-default-rtdb.firebaseio.com";
+const CLOUD_PATH = "private_clinic_pro_v5";
+const DB_KEY = "private_clinic_mobile_db_v5";
+
+window.onerror = function(msg, url, line) {
+  const eb = document.getElementById("errBox");
+  if (eb) {
+    eb.style.display = "block";
+    eb.textContent = "Xato: " + msg + " (qator: " + line + ")";
+  }
+  return false;
+};
+
+function getInitialData() {
+  return {
+    users: [
+      {
+        id: 1,
+        username: "admin",
+        pass: "admin123",
+        full_name: "Bosh Administrator",
+        role: "admin",
+        specialty: "Administrator",
+        active: 1
+      }
+    ],
+    patients: [],
+    appointments: [],
+    visits: [],
+    prescriptions: [],
+    labs: [],
+    treatments: [],
+    services: [
+      { id: 1, name: "Terapevt konsultatsiyasi", category: "Konsultatsiya", price: 100000 },
+      { id: 2, name: "Kardiolog konsultatsiyasi", category: "Konsultatsiya", price: 150000 },
+      { id: 3, name: "UZI", category: "Diagnostika", price: 120000 },
+      { id: 4, name: "EKG", category: "Diagnostika", price: 70000 },
+      { id: 5, name: "Umumiy qon tahlili", category: "Laboratoriya", price: 50000 },
+      { id: 6, name: "Inyeksiya", category: "Muolaja", price: 30000 }
+    ],
+    documents: [],
+    referrals: []
+  };
+}
+
+function normalizeDB(data) {
+  const base = getInitialData();
+  if (!data || typeof data !== "object") return base;
+  const users = Array.isArray(data.users) && data.users.length ? data.users : base.users;
+  return Object.assign({}, base, data, {
+    users: users,
+    patients: Array.isArray(data.patients) ? data.patients : [],
+    appointments: Array.isArray(data.appointments) ? data.appointments : [],
+    visits: Array.isArray(data.visits) ? data.visits : [],
+    prescriptions: Array.isArray(data.prescriptions) ? data.prescriptions : [],
+    labs: Array.isArray(data.labs) ? data.labs : [],
+    treatments: Array.isArray(data.treatments) ? data.treatments : [],
+    services: Array.isArray(data.services) && data.services.length ? data.services : base.services,
+    documents: Array.isArray(data.documents) ? data.documents : [],
+    referrals: Array.isArray(data.referrals) ? data.referrals : []
+  });
+}
+
+let memoryDB = null;
+let syncStatusText = "Onlayn baza ulanmoqda...";
+
+function loadLocalDB() {
+  try {
+    const raw = window.localStorage.getItem(DB_KEY);
+    if (raw) return normalizeDB(JSON.parse(raw));
+  } catch (e) {}
+  if (!memoryDB) memoryDB = getInitialData();
+  saveLocalDB(memoryDB);
+  return memoryDB;
+}
+
+function saveLocalDB(data) {
+  memoryDB = normalizeDB(data);
+  try {
+    window.localStorage.setItem(DB_KEY, JSON.stringify(memoryDB));
+  } catch (e) {}
+}
+
+function getCloudEndpoint() {
+  if (!CLOUD_DB_URL) return "";
+  return CLOUD_DB_URL.replace(/\/+$/, "") + "/" + CLOUD_PATH + ".json";
+}
+
+async function pushToCloud(data) {
+  const endpoint = getCloudEndpoint();
+  if (!endpoint) {
+    syncStatusText = "Qurilma xotirasi";
+    return false;
+  }
+  try {
+    const res = await fetch(endpoint, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    syncStatusText = res.ok ? "Onlayn baza bilan sinxron" : "Baza xatosi (Rules tekshiring)";
+    return res.ok;
+  } catch (e) {
+    syncStatusText = "Internet/baza aloqasi yoq";
+    return false;
+  }
+}
+
+async function pullFromCloud() {
+  const endpoint = getCloudEndpoint();
+  if (!endpoint) {
+    syncStatusText = "Qurilma xotirasi";
+    return db;
+  }
+  try {
+    const res = await fetch(endpoint + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) {
+      syncStatusText = "Baza oqilmadi (Rules tekshiring)";
+      return db;
+    }
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      db = normalizeDB(remote);
+      saveLocalDB(db);
+      syncStatusText = "Onlayn baza bilan sinxron";
+    } else {
+      await pushToCloud(db);
+      syncStatusText = "Onlayn baza tayyor";
+    }
+  } catch (e) {
+    syncStatusText = "Ofline rejim (qurilma xotirasi)";
+  }
+  return db;
+}
+
+let db = loadLocalDB();
+let currentUser = null;
+let currentPage = "dashboard";
+let pollTimer = null;
+
+function isAdmin() {
+  return currentUser && currentUser.role === "admin";
+}
+
+function saveDB(data) {
+  db = normalizeDB(data);
+  saveLocalDB(db);
+  pushToCloud(db);
+}
+
+function todayStr() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function startAutoSync() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (!currentUser) return;
+    const prevJson = JSON.stringify(db);
+    await pullFromCloud();
+    const nextJson = JSON.stringify(db);
+    if (prevJson !== nextJson && currentUser) {
+      navigate(currentPage);
+    }
+  }, 8000);
+}
+
+function enterApp(user) {
+  currentUser = user;
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("userBadge").textContent = user.full_name + (user.role === "admin" ? " (Admin)" : " (Xodim)");
+  navigate("dashboard");
+  startAutoSync();
+  pullFromCloud().then(() => {
+    if (!currentUser) return;
+    const updatedUser = db.users.find(u => String(u.id) === String(currentUser.id) && Number(u.active) === 1);
+    if (!updatedUser) {
+      alert("Akkauntingiz faolsizlantirilgan yoki ochirilgan.");
+      logout();
+      return;
+    }
+    currentUser = updatedUser;
+    navigate(currentPage);
+  });
+}
+
+async function doLogin() {
+  const uInput = document.getElementById("loginUser").value.trim();
+  const pInput = document.getElementById("loginPass").value;
+  const eb = document.getElementById("errBox");
+  eb.style.display = "none";
+
+  if (!uInput || !pInput) {
+    eb.style.display = "block";
+    eb.textContent = "Login va parolni kiriting.";
+    return;
+  }
+
+  await pullFromCloud();
+
+  const user = db.users.find(
+    x => String(x.username || "").trim() === uInput &&
+         String(x.pass || "") === pInput &&
+         Number(x.active) === 1
+  );
+
+  if (user) {
+    enterApp(user);
+    return;
+  }
+
+  eb.style.display = "block";
+  eb.textContent = "Login yoki parol notogri, yoki siz xodimlar royxatida yoqsiz. Faqat admin qoshgan xodimlar kira oladi.";
+}
+
+function logout() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  currentUser = null;
+  document.getElementById("loginPass").value = "";
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function openModal(html) {
+  const mb = document.getElementById("modalBody");
+  mb.innerHTML = html + `<button type="button" class="secondary" id="closeModalBtn">Yopish</button>`;
+  document.getElementById("modal").classList.remove("hidden");
+  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+function navigate(page) {
+  if ((page === "staff" || page === "admin_settings") && !isAdmin()) {
+    page = "more";
+  }
+
+  currentPage = page;
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-page") === page);
+  });
+
+  const c = document.getElementById("mainContent");
+  const title = document.getElementById("pageTitle");
+
+  const syncHeader = `
+    <div class="sync-bar">
+      <span>Holat: <b>${syncStatusText}</b></span>
+      <button type="button" class="small secondary" id="refreshSyncBtn" style="margin:0; padding:4px 8px;">Yangilash</button>
+    </div>
+  `;
+
+  if (page === "dashboard") {
+    title.textContent = "Bosh sahifa";
+    const t = todayStr();
+    const todayAppts = db.appointments.filter(a => a.date === t);
+    const waiting = todayAppts.filter(a => a.status === "Kutilmoqda").length;
+    c.innerHTML = syncHeader + `
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num">${todayAppts.length}</div><div class="stat-label">Bugungi qabul</div></div>
+        <div class="stat-box"><div class="stat-num">${waiting}</div><div class="stat-label">Kutayotgan</div></div>
+        <div class="stat-box"><div class="stat-num">${db.patients.length}</div><div class="stat-label">Jami bemor</div></div>
+        <div class="stat-box"><div class="stat-num">${db.users.filter(u => Number(u.active) === 1).length}</div><div class="stat-label">Faol xodim</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0; font-size:16px;">Bugungi navbat</h3>
+        ${todayAppts.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Bugun uchun qabullar yoq.</p>` :
+          todayAppts.map(a => {
+            const p = db.patients.find(x => String(x.id) === String(a.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item">
+              <div><div class="item-title">#${a.queue} ${p.full_name}</div><div class="item-sub">${a.time} • ${a.reason || "-"}</div></div>
+              <span class="status-pill">${a.status}</span>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+  }
+
+  else if (page === "patients") {
+    title.textContent = "Bemorlar";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addPatientBtn" style="margin-bottom:12px;">+ Yangi bemor qoshish</button>
+      <input type="text" id="pSearch" placeholder="Ism, telefon yoki kod boyicha qidirish...">
+      <div class="card" id="patientsList"></div>
+    `;
+    document.getElementById("addPatientBtn").addEventListener("click", showAddPatient);
+    document.getElementById("pSearch").addEventListener("input", renderPatients);
+    renderPatients();
+  }
+
+  else if (page === "appointments") {
+    title.textContent = "Qabul va navbat";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addApptBtn" style="margin-bottom:12px;">+ Navbatga yozish</button>
+      <div class="card" id="apptList">
+        ${db.appointments.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Navbatlar bosh.</p>` :
+          [...db.appointments].reverse().map(a => {
+            const p = db.patients.find(x => String(x.id) === String(a.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item">
+              <div>
+                <div class="item-title">#${a.queue} ${p.full_name}</div>
+                <div class="item-sub">${a.date} ${a.time} • ${a.reason || ""}</div>
+              </div>
+              <button type="button" class="small appt-status-btn" data-id="${a.id}">${a.status}</button>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addApptBtn").addEventListener("click", showAddAppointment);
+    document.querySelectorAll(".appt-status-btn").forEach(btn => {
+      btn.addEventListener("click", () => toggleApptStatus(Number(btn.getAttribute("data-id"))));
+    });
+  }
+
+  else if (page === "visits") {
+    title.textContent = "Tibbiy karta";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addVisitBtn" style="margin-bottom:12px;">+ Yangi korik yozuvi</button>
+      <div class="card">
+        ${db.visits.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Tibbiy yozuvlar yoq.</p>` :
+          [...db.visits].reverse().map(v => {
+            const p = db.patients.find(x => String(x.id) === String(v.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item" style="display:block;">
+              <div class="item-title">${p.full_name} <span style="font-weight:400; font-size:12px; color:var(--muted);">(${v.date})</span></div>
+              <div class="item-sub"><b>Tashxis:</b> ${v.diagnosis || "-"}</div>
+              <div class="item-sub"><b>Davolash:</b> ${v.plan || "-"}</div>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addVisitBtn").addEventListener("click", showAddVisit);
+  }
+
+  else if (page === "more") {
+    title.textContent = "Barcha bolimlar";
+    const adminCards = isAdmin() ? `
+      <div class="menu-card" data-go="staff"><span>👥</span>Xodimlar (Admin)</div>
+      <div class="menu-card" data-go="admin_settings"><span>🔐</span>Admin paroli</div>
+    ` : "";
+    c.innerHTML = syncHeader + `
+      <div class="menu-grid">
+        <div class="menu-card" data-go="prescriptions"><span>💊</span>Retseptlar</div>
+        <div class="menu-card" data-go="labs"><span>🧪</span>Laboratoriya</div>
+        <div class="menu-card" data-go="treatments"><span>💉</span>Muolajalar</div>
+        <div class="menu-card" data-go="services"><span>🧾</span>Xizmatlar</div>
+        <div class="menu-card" data-go="documents"><span>📄</span>Hujjatlar</div>
+        <div class="menu-card" data-go="referrals"><span>📨</span>Yollanmalar</div>
+        ${adminCards}
+        <div class="menu-card" id="backupCard"><span>💾</span>Backup yuklash</div>
+        <div class="menu-card" id="importCard"><span>📥</span>Backup kiritish</div>
+        <div class="menu-card" id="logoutCard" style="color:var(--danger); grid-column: span 2;"><span>🚪</span>Chiqish</div>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+    `;
+    document.querySelectorAll(".menu-card[data-go]").forEach(mc => {
+      mc.addEventListener("click", () => navigate(mc.getAttribute("data-go")));
+    });
+    document.getElementById("backupCard").addEventListener("click", exportBackup);
+    document.getElementById("importCard").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+    document.getElementById("importFileInput").addEventListener("change", importBackup);
+    document.getElementById("logoutCard").addEventListener("click", logout);
+  }
+
+  else if (page === "staff") {
+    title.textContent = "Xodimlar boshqaruvi";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addStaffBtn" style="margin-bottom:12px;">+ Yangi xodim qoshish</button>
+      <div class="card">
+        <h3 style="margin-top:0; font-size:15px;">Ruxsat etilgan xodimlar</h3>
+        ${db.users.map(u => `
+          <div class="list-item">
+            <div>
+              <div class="item-title">${u.full_name} <span class="status-pill">${u.role === "admin" ? "Admin" : "Xodim"}</span></div>
+              <div class="item-sub">Login: <b>${u.username}</b> • Lavozim: ${u.specialty || "-"} • Holat: ${Number(u.active) === 1 ? "Faol" : "Bloklangan"}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="small secondary toggle-staff-btn" data-id="${u.id}">${Number(u.active) === 1 ? "Ochirish" : "Yoqish"}</button>
+              ${u.role !== "admin" ? `<button type="button" class="small danger del-staff-btn" data-id="${u.id}">Silash</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("addStaffBtn").addEventListener("click", showAddStaff);
+    document.querySelectorAll(".toggle-staff-btn").forEach(btn => {
+      btn.addEventListener("click", () => toggleStaffActive(Number(btn.getAttribute("data-id"))));
+    });
+    document.querySelectorAll(".del-staff-btn").forEach(btn => {
+      btn.addEventListener("click", () => deleteStaff(Number(btn.getAttribute("data-id"))));
+    });
+  }
+
+  else if (page === "admin_settings") {
+    title.textContent = "Admin login va parol";
+    c.innerHTML = syncHeader + `
+      <div class="card">
+        <h3 style="margin-top:0; font-size:16px;">Admin hisobini ozgartirish</h3>
+        <div class="hint-box">Xavfsizlik uchun boshlangich login/parolni ozizning maxfiy login va parolingizga ozgartiring.</div>
+        <label>Yangi Admin Login</label>
+        <input type="text" id="adm_user" value="${currentUser.username}">
+        <label>Yangi Admin Parol</label>
+        <input type="password" id="adm_pass" placeholder="Yangi kuchli parol kiriting">
+        <label>Ism / Familiya</label>
+        <input type="text" id="adm_name" value="${currentUser.full_name}">
+        <button type="button" id="saveAdminCredBtn">SAQLASH</button>
+      </div>
+    `;
+    document.getElementById("saveAdminCredBtn").addEventListener("click", saveAdminCredentials);
+  }
+
+  else if (page === "prescriptions") {
+    title.textContent = "Retseptlar";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addRxBtn" style="margin-bottom:12px;">+ Retsept yozish</button>
+      <div class="card">
+        ${db.prescriptions.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Retseptlar yoq.</p>` :
+          [...db.prescriptions].reverse().map(r => {
+            const p = db.patients.find(x => String(x.id) === String(r.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item" style="display:block;">
+              <div class="item-title">${r.medicine} (${r.dose})</div>
+              <div class="item-sub">Bemor: ${p.full_name} • ${r.frequency} • ${r.duration}</div>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addRxBtn").addEventListener("click", showAddPrescription);
+  }
+
+  else if (page === "labs") {
+    title.textContent = "Laboratoriya";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addLabBtn" style="margin-bottom:12px;">+ Tahlil kiritish</button>
+      <div class="card">
+        ${db.labs.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Tahlillar yoq.</p>` :
+          [...db.labs].reverse().map(l => {
+            const p = db.patients.find(x => String(x.id) === String(l.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item" style="display:block;">
+              <div class="item-title">${l.test_name}: ${l.result} ${l.unit}</div>
+              <div class="item-sub">${p.full_name} • Meyor: ${l.normal} • ${l.date}</div>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addLabBtn").addEventListener("click", showAddLab);
+  }
+
+  else if (page === "treatments") {
+    title.textContent = "Muolajalar";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addTrBtn" style="margin-bottom:12px;">+ Muolaja qoshish</button>
+      <div class="card">
+        ${db.treatments.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Muolajalar yoq.</p>` :
+          [...db.treatments].reverse().map(t => {
+            const p = db.patients.find(x => String(x.id) === String(t.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item" style="display:block;">
+              <div class="item-title">${t.treatment} (${t.quantity})</div>
+              <div class="item-sub">${p.full_name} • ${t.date}</div>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addTrBtn").addEventListener("click", showAddTreatment);
+  }
+
+  else if (page === "services") {
+    title.textContent = "Xizmatlar va narxlar";
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addSrvBtn" style="margin-bottom:12px;">+ Yangi xizmat</button>
+      <div class="card">
+        ${db.services.map(s => `
+          <div class="list-item">
+            <div><div class="item-title">${s.name}</div><div class="item-sub">${s.category}</div></div>
+            <span class="status-pill">${Number(s.price).toLocaleString()} som</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("addSrvBtn").addEventListener("click", showAddService);
+  }
+
+  else if (page === "documents" || page === "referrals") {
+    title.textContent = page === "documents" ? "Hujjatlar" : "Yollanmalar";
+    const list = db[page];
+    c.innerHTML = syncHeader + `
+      <button type="button" id="addDocBtn" style="margin-bottom:12px;">+ Yangi qoshish</button>
+      <div class="card">
+        ${list.length === 0 ? `<p style="color:var(--muted); font-size:13px;">Malumot yoq.</p>` :
+          [...list].reverse().map(item => {
+            const p = db.patients.find(x => String(x.id) === String(item.patient_id)) || { full_name: "Nomalum" };
+            return `<div class="list-item" style="display:block;">
+              <div class="item-title">${item.title}</div>
+              <div class="item-sub">${p.full_name} • ${item.date}</div>
+              <div class="item-sub" style="margin-top:4px; color:var(--text);">${item.content}</div>
+            </div>`;
+          }).join("")}
+      </div>
+    `;
+    document.getElementById("addDocBtn").addEventListener("click", () => showAddDocRef(page));
+  }
+
+  const refreshBtn = document.getElementById("refreshSyncBtn");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      syncStatusText = "Yangilanmoqda...";
+      navigate(currentPage);
+      await pullFromCloud();
+      navigate(currentPage);
+    });
+  }
+}
+
+function showAddStaff() {
+  if (!isAdmin()) return alert("Faqat admin xodim qoshib oladi!");
+  openModal(`
+    <h3 style="margin-top:0;">Yangi xodim qoshish</h3>
+    <label>Xodim F.I.Sh. *</label><input id="ns_fullname" placeholder="Masalan: Karimov Jasur">
+    <label>Login *</label><input id="ns_username" placeholder="Masalan: vrach1">
+    <label>Parol *</label><input id="ns_pass" type="text" placeholder="Kamida 6 belgi">
+    <label>Lavozim / Mutaxassislik</label><input id="ns_spec" placeholder="Masalan: Terapevt yoki Hamshira">
+    <button type="button" id="saveStaffBtn">XODIMNI QOSHISH</button>
+  `);
+  document.getElementById("saveStaffBtn").addEventListener("click", saveStaff);
+}
+
+function saveStaff() {
+  if (!isAdmin()) return alert("Faqat admin xodim qoshib oladi!");
+  const fullName = document.getElementById("ns_fullname").value.trim();
+  const username = document.getElementById("ns_username").value.trim();
+  const pass = document.getElementById("ns_pass").value;
+  const spec = document.getElementById("ns_spec").value.trim() || "Xodim";
+
+  if (!fullName || !username || !pass) {
+    return alert("F.I.Sh., login va parolni toldiring!");
+  }
+  if (db.users.some(u => String(u.username).trim() === username)) {
+    return alert("Bu login allaqachon band! Boshqa login kiriting.");
+  }
+
+  db.users.push({
+    id: Date.now(),
+    username,
+    pass,
+    full_name: fullName,
+    role: "staff",
+    specialty: spec,
+    active: 1
+  });
+  saveDB(db);
+  closeModal();
+  navigate("staff");
+}
+
+function toggleStaffActive(id) {
+  if (!isAdmin()) return;
+  const u = db.users.find(x => Number(x.id) === Number(id));
+  if (!u) return;
+  if (u.role === "admin" && Number(u.active) === 1) {
+    return alert("Asosiy adminni ochirib bolmaydi.");
+  }
+  u.active = Number(u.active) === 1 ? 0 : 1;
+  saveDB(db);
+  navigate("staff");
+}
+
+function deleteStaff(id) {
+  if (!isAdmin()) return;
+  const u = db.users.find(x => Number(x.id) === Number(id));
+  if (!u || u.role === "admin") return;
+  db.users = db.users.filter(x => Number(x.id) !== Number(id));
+  saveDB(db);
+  navigate("staff");
+}
+
+function saveAdminCredentials() {
+  if (!isAdmin()) return;
+  const newUser = document.getElementById("adm_user").value.trim();
+  const newPass = document.getElementById("adm_pass").value;
+  const newName = document.getElementById("adm_name").value.trim();
+
+  if (!newUser || !newName) {
+    return alert("Login va ismni toldiring!");
+  }
+
+  const dup = db.users.find(u => String(u.username).trim() === newUser && String(u.id) !== String(currentUser.id));
+  if (dup) {
+    return alert("Bu login boshqa xodimda ishlatilmoqda!");
+  }
+
+  const adminRecord = db.users.find(u => String(u.id) === String(currentUser.id));
+  if (adminRecord) {
+    adminRecord.username = newUser;
+    adminRecord.full_name = newName;
+    if (newPass && newPass.trim().length > 0) {
+      adminRecord.pass = newPass;
+    }
+    currentUser = adminRecord;
+    saveDB(db);
+    document.getElementById("userBadge").textContent = currentUser.full_name + " (Admin)";
+    alert("Admin malumotlari saqlandi!");
+    navigate("admin_settings");
+  }
+}
+
+function renderPatients() {
+  const q = (document.getElementById("pSearch")?.value || "").toLowerCase();
+  const list = db.patients.filter(p =>
+    p.full_name.toLowerCase().includes(q) ||
+    (p.phone || "").includes(q) ||
+    (p.code || "").toLowerCase().includes(q)
+  );
+  const box = document.getElementById("patientsList");
+  box.innerHTML = list.length === 0
+    ? `<p style="color:var(--muted); font-size:13px;">Bemorlar topilmadi.</p>`
+    : [...list].reverse().map(p => `
+      <div class="list-item patient-row" data-id="${p.id}">
+        <div>
+          <div class="item-title">${p.full_name}</div>
+          <div class="item-sub">${p.code} • ${p.phone || "Tel yoq"} • ${p.blood || ""}</div>
+        </div>
+        <span style="color:var(--primary); font-weight:bold;">&rsaquo;</span>
+      </div>
+    `).join("");
+
+  document.querySelectorAll(".patient-row").forEach(row => {
+    row.addEventListener("click", () => viewPatient(Number(row.getAttribute("data-id"))));
+  });
+}
+
+function patientOptions() {
+  if (db.patients.length === 0) return `<option value="">Avval bemor qoshing</option>`;
+  return db.patients.map(p => `<option value="${p.id}">${p.full_name} (${p.code})</option>`).join("");
+}
+
+function showAddPatient() {
+  openModal(`
+    <h3 style="margin-top:0;">Yangi bemor</h3>
+    <label>F.I.Sh. *</label><input id="np_name">
+    <label>Telefon</label><input id="np_phone" type="tel">
+    <label>Tugilgan sana</label><input id="np_birth" type="date">
+    <label>Jins</label><select id="np_gender"><option>Erkak</option><option>Ayol</option></select>
+    <label>Qon guruhi</label><input id="np_blood" placeholder="Masalan: A(II) Rh+">
+    <label>Allergiya</label><input id="np_allergy">
+    <label>Manzil</label><input id="np_address">
+    <button type="button" id="savePatientBtn">SAQLASH</button>
+  `);
+  document.getElementById("savePatientBtn").addEventListener("click", savePatient);
+}
+
+function savePatient() {
+  const name = document.getElementById("np_name").value.trim();
+  if (!name) return alert("F.I.Sh. kiriting!");
+  const code = "P-" + Date.now().toString().slice(-6);
+  db.patients.push({
+    id: Date.now(), code, full_name: name,
+    phone: document.getElementById("np_phone").value,
+    birth: document.getElementById("np_birth").value,
+    gender: document.getElementById("np_gender").value,
+    blood: document.getElementById("np_blood").value,
+    allergy: document.getElementById("np_allergy").value,
+    address: document.getElementById("np_address").value
+  });
+  saveDB(db); closeModal(); navigate("patients");
+}
+
+function viewPatient(id) {
+  const p = db.patients.find(x => Number(x.id) === Number(id));
+  if (!p) return;
+  const visits = db.visits.filter(v => String(v.patient_id) === String(id));
+  const rxs = db.prescriptions.filter(r => String(r.patient_id) === String(id));
+  openModal(`
+    <h3 style="margin-top:0;">${p.full_name}</h3>
+    <p style="font-size:13px; color:var(--muted);">Kod: ${p.code} | Tel: ${p.phone || "-"} | Qon: ${p.blood || "-"}<br>Allergiya: ${p.allergy || "Yoq"}</p>
+    <h4>Tashriflar (${visits.length})</h4>
+    ${visits.map(v => `<div style="font-size:13px; padding:6px 0; border-bottom:1px solid #eee;"><b>${v.date}:</b> ${v.diagnosis} — ${v.plan}</div>`).join("") || `<p style="font-size:12px; color:#888;">Yoq</p>`}
+    <h4>Retseptlar (${rxs.length})</h4>
+    ${rxs.map(r => `<div style="font-size:13px; padding:6px 0; border-bottom:1px solid #eee;"><b>${r.medicine}</b> (${r.dose}) — ${r.frequency}</div>`).join("") || `<p style="font-size:12px; color:#888;">Yoq</p>`}
+  `);
+}
+
+function showAddAppointment() {
+  openModal(`
+    <h3 style="margin-top:0;">Yangi qabul / navbat</h3>
+    <label>Bemor</label><select id="na_pid">${patientOptions()}</select>
+    <label>Sana</label><input id="na_date" type="date" value="${todayStr()}">
+    <label>Vaqt</label><input id="na_time" type="time" value="09:00">
+    <label>Sabab</label><input id="na_reason">
+    <button type="button" id="saveApptBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveApptBtn").addEventListener("click", saveAppointment);
+}
+
+function saveAppointment() {
+  const pid = document.getElementById("na_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  const date = document.getElementById("na_date").value;
+  const queue = db.appointments.filter(a => a.date === date).length + 1;
+  db.appointments.push({
+    id: Date.now(), patient_id: pid, date,
+    time: document.getElementById("na_time").value,
+    reason: document.getElementById("na_reason").value,
+    queue, status: "Kutilmoqda"
+  });
+  saveDB(db); closeModal(); navigate("appointments");
+}
+
+function toggleApptStatus(id) {
+  const statuses = ["Kutilmoqda", "Qabulda", "Tugagan", "Bekor"];
+  const a = db.appointments.find(x => Number(x.id) === Number(id));
+  if (!a) return;
+  a.status = statuses[(statuses.indexOf(a.status) + 1) % statuses.length];
+  saveDB(db); navigate("appointments");
+}
+
+function showAddVisit() {
+  openModal(`
+    <h3 style="margin-top:0;">Tibbiy korik</h3>
+    <label>Bemor</label><select id="nv_pid">${patientOptions()}</select>
+    <label>Shikoyatlar</label><textarea id="nv_comp" rows="2"></textarea>
+    <label>Tashxis</label><textarea id="nv_diag" rows="2"></textarea>
+    <label>Qon bosimi / Puls / Harorat</label><input id="nv_vitals" placeholder="120/80 | 75 | 36.6">
+    <label>Davolash rejasi</label><textarea id="nv_plan" rows="2"></textarea>
+    <button type="button" id="saveVisitBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveVisitBtn").addEventListener("click", saveVisit);
+}
+
+function saveVisit() {
+  const pid = document.getElementById("nv_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  db.visits.push({
+    id: Date.now(), patient_id: pid, date: todayStr(),
+    complaints: document.getElementById("nv_comp").value,
+    diagnosis: document.getElementById("nv_diag").value,
+    vitals: document.getElementById("nv_vitals").value,
+    plan: document.getElementById("nv_plan").value
+  });
+  saveDB(db); closeModal(); navigate("visits");
+}
+
+function showAddPrescription() {
+  openModal(`
+    <h3 style="margin-top:0;">Retsept yozish</h3>
+    <label>Bemor</label><select id="nr_pid">${patientOptions()}</select>
+    <label>Dori nomi</label><input id="nr_med">
+    <label>Doza</label><input id="nr_dose" placeholder="500 mg">
+    <label>Qabul qilish</label><input id="nr_freq" placeholder="Kuniga 2 mahal">
+    <label>Davomiyligi</label><input id="nr_dur" placeholder="7 kun">
+    <button type="button" id="saveRxBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveRxBtn").addEventListener("click", savePrescription);
+}
+
+function savePrescription() {
+  const pid = document.getElementById("nr_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  db.prescriptions.push({
+    id: Date.now(), patient_id: pid,
+    medicine: document.getElementById("nr_med").value,
+    dose: document.getElementById("nr_dose").value,
+    frequency: document.getElementById("nr_freq").value,
+    duration: document.getElementById("nr_dur").value
+  });
+  saveDB(db); closeModal(); navigate("prescriptions");
+}
+
+function showAddLab() {
+  openModal(`
+    <h3 style="margin-top:0;">Laboratoriya natijasi</h3>
+    <label>Bemor</label><select id="nl_pid">${patientOptions()}</select>
+    <label>Tahlil nomi</label><input id="nl_test">
+    <label>Natija</label><input id="nl_res">
+    <label>Meyor</label><input id="nl_norm">
+    <label>Birlik</label><input id="nl_unit">
+    <button type="button" id="saveLabBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveLabBtn").addEventListener("click", saveLab);
+}
+
+function saveLab() {
+  const pid = document.getElementById("nl_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  db.labs.push({
+    id: Date.now(), patient_id: pid, date: todayStr(),
+    test_name: document.getElementById("nl_test").value,
+    result: document.getElementById("nl_res").value,
+    normal: document.getElementById("nl_norm").value,
+    unit: document.getElementById("nl_unit").value
+  });
+  saveDB(db); closeModal(); navigate("labs");
+}
+
+function showAddTreatment() {
+  openModal(`
+    <h3 style="margin-top:0;">Muolaja qoshish</h3>
+    <label>Bemor</label><select id="nt_pid">${patientOptions()}</select>
+    <label>Muolaja nomi</label><input id="nt_name">
+    <label>Miqdor</label><input id="nt_qty" placeholder="1 marta">
+    <button type="button" id="saveTrBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveTrBtn").addEventListener("click", saveTreatment);
+}
+
+function saveTreatment() {
+  const pid = document.getElementById("nt_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  db.treatments.push({
+    id: Date.now(), patient_id: pid, date: todayStr(),
+    treatment: document.getElementById("nt_name").value,
+    quantity: document.getElementById("nt_qty").value
+  });
+  saveDB(db); closeModal(); navigate("treatments");
+}
+
+function showAddService() {
+  openModal(`
+    <h3 style="margin-top:0;">Yangi xizmat</h3>
+    <label>Xizmat nomi</label><input id="ns_name">
+    <label>Kategoriya</label><input id="ns_cat" value="Konsultatsiya">
+    <label>Narx (som)</label><input id="ns_price" type="number">
+    <button type="button" id="saveSrvBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveSrvBtn").addEventListener("click", saveService);
+}
+
+function saveService() {
+  db.services.push({
+    id: Date.now(),
+    name: document.getElementById("ns_name").value,
+    category: document.getElementById("ns_cat").value,
+    price: Number(document.getElementById("ns_price").value || 0)
+  });
+  saveDB(db); closeModal(); navigate("services");
+}
+
+function showAddDocRef(type) {
+  const label = type === "documents" ? "Yangi hujjat" : "Yangi yollanma";
+  openModal(`
+    <h3 style="margin-top:0;">${label}</h3>
+    <label>Bemor</label><select id="nd_pid">${patientOptions()}</select>
+    <label>Sarlavha / Qayerga</label><input id="nd_title">
+    <label>Matn / Sabab</label><textarea id="nd_content" rows="4"></textarea>
+    <button type="button" id="saveDocBtn">SAQLASH</button>
+  `);
+  document.getElementById("saveDocBtn").addEventListener("click", () => saveDocRef(type));
+}
+
+function saveDocRef(type) {
+  const pid = document.getElementById("nd_pid").value;
+  if (!pid) return alert("Bemor tanlang!");
+  db[type].push({
+    id: Date.now(), patient_id: pid, date: todayStr(),
+    title: document.getElementById("nd_title").value,
+    content: document.getElementById("nd_content").value
+  });
+  saveDB(db); closeModal(); navigate(type);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "clinic_backup_" + todayStr() + ".json";
+  a.click();
+}
+
+function importBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      saveDB(parsed);
+      alert("Backup muvaffaqiyatli yuklandi!");
+      navigate(currentPage);
+    } catch (err) {
+      alert("JSON fayl xato formatda!");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  const statusEl = document.getElementById("cloudInitStatus");
+  pullFromCloud().then(() => {
+    if (statusEl) {
+      statusEl.textContent = "Baza holati: " + syncStatusText + " • Kirish uchun admin qoshgan login/parol kerak.";
+    }
+  });
+
+  const loginBtn = document.getElementById("loginBtn");
+  if (loginBtn) {
+    loginBtn.addEventListener("click", doLogin);
+  }
+  const passInput = document.getElementById("loginPass");
+  if (passInput) {
+    passInput.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") doLogin();
+    });
+  }
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => navigate(btn.getAttribute("data-page")));
+  });
+  const modal = document.getElementById("modal");
+  if (modal) {
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) closeModal();
+    });
+  }
+});
+</script>
+</body>
+</html>
